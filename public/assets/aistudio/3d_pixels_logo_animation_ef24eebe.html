@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Pixels Logo Animation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        .font-arcade {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(10, 18, 24, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(86, 216, 228, 0.28);
+            box-shadow: 0 0 25px rgba(86, 216, 228, 0.12);
+        }
+        .btn-cyber {
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-cyber:hover {
+            box-shadow: 0 0 18px rgba(86, 216, 228, 0.55);
+            transform: translateY(-1px);
+        }
+        .btn-cyber:active {
+            transform: translateY(1px) scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+
+    <!-- Container Canvas 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Header Overlay Minimalis -->
+    <header class="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex flex-wrap items-center justify-between pointer-events-none gap-3">
+        <div class="glass-panel rounded-2xl px-4 py-2.5 pointer-events-auto flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+            <div>
+                <h1 class="font-arcade text-xs sm:text-sm font-bold tracking-wider text-cyan-300 uppercase">PIXELS 3D VOXEL ENGINE</h1>
+                <p class="text-[11px] text-slate-400">Gerakkan kursor / sentuh & putar kamera 3D</p>
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto hidden sm:flex items-center gap-2 text-xs text-cyan-200/80">
+            <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/30 font-arcade text-[10px]">VOXEL MATRIX</span>
+            <span>Klik objek atau tombol di bawah untuk efek pecah voxel</span>
+        </div>
+    </header>
+
+    <!-- Panel Kontrol Bawah -->
+    <footer class="fixed bottom-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-center pointer-events-none">
+        <div class="glass-panel rounded-2xl p-2 sm:p-2.5 pointer-events-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
+            <button id="btn-toggle-explode" class="btn-cyber px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-arcade text-xs sm:text-sm font-bold tracking-wide flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+                <span id="explode-label">PECAHKAN VOXEL</span>
+            </button>
+
+            <button id="btn-voxel-style" class="btn-cyber px-4 py-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 border border-slate-600/60 text-slate-200 font-arcade text-xs sm:text-sm font-semibold tracking-wide flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span id="voxel-mode-label">MODE: HYBRID 3D</span>
+            </button>
+
+            <button id="btn-reset-cam" class="btn-cyber px-3.5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 font-arcade text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" title="Reset Sudut Kamera">
+                RESET KAMERA
+            </button>
+        </div>
+    </footer>
+
+    <!-- Import Three.js & Post-Processing via ES Module -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        /**
+         * Konfigurasi Warna & Parameter Utama sesuai Logo
+         */
+        const COLORS = {
+            cyanBright: 0x56d8e4,
+            cyanNeon: 0x00f3ff,
+            tealDeep: 0x168a96,
+            whitePure: 0xffffff,
+            greyDark: 0x45494d,
+            greyMid: 0x6c7278,
+            greyLight: 0x9ea4ab,
+            pupilDark: 0x111317
+        };
+
+        // State animasi & interaksi
+        const state = {
+            isExploded: false,
+            explodeProgress: 0, // 0 = tersusun rapi, 1 = pecah melayang ala Pixels
+            targetExplode: 0,
+            wireframeMode: false,
+            mouse: new THREE.Vector2(-0.25, 0.25), // Default melihat sedikit ke kiri-atas sesuai gambar
+            targetMouse: new THREE.Vector2(-0.25, 0.25),
+            time: 0
+        };
+
+        // Menyimpan semua bagian logo yang dapat pecah menjadi kubus/partikel 3D
+        const animatableParts = [];
+        const voxelSwarm = []; // Kubus-kubus kecil efek film Pixels saat mode explode
+
+        // Inisialisasi Scene, Camera, dan Renderer
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
+        scene.fog = new THREE.FogExp2(0x000000, 0.022);
+
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.1, 11.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.appendChild(renderer.domElement);
+
+        // Kontrol Kamera 3D Orbit
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 4.5;
+        controls.maxDistance = 24;
+        controls.maxPolarAngle = Math.PI * 0.85;
+
+        // Post-Processing Bloom untuk efek cahaya neon khas film Pixels
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(
+            new THREE.Vector2(window.innerWidth, window.innerHeight),
+            0.75, // strength
+            0.55, // radius
+            0.22  // threshold
+        );
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // Pencahayaan Studio 3D agar mata, tetesan air, dan huruf W tampak glossy berdimensi
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(5, 8, 9);
+        scene.add(keyLight);
+
+        const cyanRimLight = new THREE.PointLight(COLORS.cyanNeon, 5, 18);
+        cyanRimLight.position.set(3.5, 1.5, 3);
+        scene.add(cyanRimLight);
+
+        const bottomFillLight = new THREE.DirectionalLight(0x56d8e4, 0.9);
+        bottomFillLight.position.set(-4, -6, 5);
+        scene.add(bottomFillLight);
+
+        // Grup utama seluruh logo
+        const logoRoot = new THREE.Group();
+        scene.add(logoRoot);
+
+        /**
+         * Helper untuk mendaftarkan objek 3D ke sistem animasi pecah/rakit Pixels
+         */
+        function registerPart(mesh, scatterFactor = 1.0, phaseOffset = 0) {
+            const originPos = mesh.position.clone();
+            const originRot = mesh.rotation.clone();
+            // Arah ledakan menyebar keluar secara radial & acak seperti blok arcade
+            const dir = new THREE.Vector3(
+                (originPos.x * 0.75) + (Math.random() - 0.5) * 3.8,
+                (originPos.y * 0.75) + (Math.random() - 0.5) * 3.8,
+                (Math.random() - 0.35) * 5.2
+            ).multiplyScalar(scatterFactor);
+
+            const rotDelta = new THREE.Vector3(
+                (Math.random() - 0.5) * Math.PI * 2.5,
+                (Math.random() - 0.5) * Math.PI * 2.5,
+                (Math.random() - 0.5) * Math.PI * 2.5
+            );
+
+            animatableParts.push({
+                mesh,
+                originPos,
+                originRot,
+                scatterOffset: dir,
+                rotDelta,
+                phase: phaseOffset || Math.random() * Math.PI * 2
+            });
+        }
+
+        // =========================================================================
+        // 1. BAGIAN KIRI ATAS: DUA MATA 3D GLOSSY DENGAN PUPIL INTERAKTIF
+        // =========================================================================
+        const leftEyePivot = new THREE.Group();
+        const rightEyePivot = new THREE.Group();
+
+        function createGlossyEyeball(xPos, yPos, zPos) {
+            const pivot = new THREE.Group();
+            pivot.position.set(xPos, yPos, zPos);
+
+            // Bola mata putih glossy
+            const scleraGeo = new THREE.SphereGeometry(0.62, 48, 48);
+            const scleraMat = new THREE.MeshPhysicalMaterial({
+                color: COLORS.whitePure,
+                roughness: 0.14,
+                metalness: 0.02,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.08
+            });
+            const sclera = new THREE.Mesh(scleraGeo, scleraMat);
+            pivot.add(sclera);
+
+            // Iris & Pupil hitam mengkilap di permukaan depan bola mata
+            const irisGroup = new THREE.Group();
+            const irisGeo = new THREE.SphereGeometry(0.24, 32, 32);
+            const irisMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1a1e24,
+                roughness: 0.08,
+                clearcoat: 1.0
+            });
+            const iris = new THREE.Mesh(irisGeo, irisMat);
+            iris.scale.set(1, 1, 0.45);
+            iris.position.set(0, 0, 0.55);
+            irisGroup.add(iris);
+
+            // Titik pantulan cahaya kecil (catchlight) di pupil
+            const catchlightGeo = new THREE.SphereGeometry(0.055, 16, 16);
+            const catchlightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const catchlight = new THREE.Mesh(catchlightGeo, catchlightMat);
+            catchlight.position.set(-0.07, 0.08, 0.65);
+            irisGroup.add(catchlight);
+
+            pivot.add(irisGroup);
+            logoRoot.add(pivot);
+            registerPart(pivot, 1.15, xPos);
+            return { pivot, irisGroup };
+        }
+
+        // Posisi kedua mata sesuai referensi gambar (di atas segitiga terbalik)
+        const eyeLeft = createGlossyEyeball(-2.45, 1.55, 0.25);
+        const eyeRight = createGlossyEyeball(-0.98, 1.55, 0.25);
+
+        // =========================================================================
+        // 2. BAGIAN KIRI BAWAH: SEGITIGA TERBALIK GEOMETRIS & TETESAN AIR CYAN 3D
+        // =========================================================================
+        const triangleGroup = new THREE.Group();
+        triangleGroup.position.set(-1.72, -0.15, 0);
+        logoRoot.add(triangleGroup);
+
+        // Helper membuat balok/batang 3D dari titik A ke titik B (bisa bersegmen ala voxel)
+        function createSegmentedBar(p1, p2, thickness, depth, material, segments = 5) {
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const totalLen = dir.length();
+            const stepLen = totalLen / segments;
+            const angle = Math.atan2(dir.y, dir.x);
+
+            for (let i = 0; i < segments; i++) {
+                const t = (i + 0.5) / segments;
+                const pos = new THREE.Vector3().lerpVectors(p1, p2, t);
+                const geo = new THREE.BoxGeometry(stepLen * 0.96, thickness, depth);
+                const bar = new THREE.Mesh(geo, material);
+                bar.position.copy(pos);
+                bar.rotation.z = angle;
+                triangleGroup.add(bar);
+                registerPart(bar, 1.25, i * 0.4);
+            }
+        }
+
+        const greyBarMat = new THREE.MeshStandardMaterial({
+            color: COLORS.greyMid,
+            roughness: 0.35,
+            metalness: 0.4
+        });
+
+        const whiteInnerMat = new THREE.MeshStandardMaterial({
+            color: 0xe6f7fa,
+            emissive: 0x336670,
+            emissiveIntensity: 0.35,
+            roughness: 0.2
+        });
+
+        const cyanGlowMat = new THREE.MeshStandardMaterial({
+            color: COLORS.cyanBright,
+            emissive: COLORS.cyanNeon,
+            emissiveIntensity: 0.95,
+            roughness: 0.18
+        });
+
+        // Palang horizontal abu-abu paling atas
+        createSegmentedBar(
+            new THREE.Vector3(-1.35, 0.92, 0),
+            new THREE.Vector3(1.35, 0.92, 0),
+            0.13, 0.26, greyBarMat, 6
+        );
+
+        // Segitiga terbalik dalam (Putih terang)
+        createSegmentedBar(new THREE.Vector3(-1.22, 0.68, 0.05), new THREE.Vector3(1.22, 0.68, 0.05), 0.09, 0.22, whiteInnerMat, 6);
+        createSegmentedBar(new THREE.Vector3(-1.22, 0.68, 0.05), new THREE.Vector3(0, -0.82, 0.05), 0.09, 0.22, whiteInnerMat, 5);
+        createSegmentedBar(new THREE.Vector3(1.22, 0.68, 0.05), new THREE.Vector3(0, -0.82, 0.05), 0.09, 0.22, whiteInnerMat, 5);
+
+        // Bingkai luar V berlekuk (Cyan Neon menyala)
+        createSegmentedBar(new THREE.Vector3(-1.32, 0.35, -0.04), new THREE.Vector3(-0.98, 0.35, -0.04), 0.08, 0.24, cyanGlowMat, 2);
+        createSegmentedBar(new THREE.Vector3(0.98, 0.35, -0.04), new THREE.Vector3(1.32, 0.35, -0.04), 0.08, 0.24, cyanGlowMat, 2);
+        createSegmentedBar(new THREE.Vector3(-1.32, 0.35, -0.04), new THREE.Vector3(0, -1.16, -0.04), 0.09, 0.24, cyanGlowMat, 6);
+        createSegmentedBar(new THREE.Vector3(1.32, 0.35, -0.04), new THREE.Vector3(0, -1.16, -0.04), 0.09, 0.24, cyanGlowMat, 6);
+
+        // Tetesan air 3D (Teardrop) glossy cyan/teal di tengah segitiga
+        function createTeardropMesh() {
+            const points = [];
+            const segments = 32;
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments; // 0 = ujung atas, 1 = dasar bulat bawah
+                const y = (0.55 - t * 1.15);
+                // Profil tetesan air klasik yang montok di bawah & meruncing halus di atas
+                const r = Math.sin(t * Math.PI) * Math.pow(t, 0.45) * 0.46;
+                points.push(new THREE.Vector2(Math.max(0.001, r), y));
+            }
+            const latheGeo = new THREE.LatheGeometry(points, 36);
+            const dropMat = new THREE.MeshPhysicalMaterial({
+                color: 0x3ad5e6,
+                emissive: 0x0b4f59,
+                emissiveIntensity: 0.4,
+                roughness: 0.1,
+                metalness: 0.05,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05
+            });
+            const drop = new THREE.Mesh(latheGeo, dropMat);
+            // Sedikit miring ke kiri atas sesuai referensi gambar
+            drop.position.set(-1.72, 0.32, 0.32);
+            drop.rotation.z = -0.18;
+            drop.rotation.x = 0.12;
+
+            // Highlight putih kecil di puncak tetesan
+            const tipGeo = new THREE.SphereGeometry(0.11, 16, 16);
+            tipGeo.scale(1.1, 0.65, 1.0);
+            const tipMat = new THREE.MeshBasicMaterial({ color: 0xeaffff });
+            const tip = new THREE.Mesh(tipGeo, tipMat);
+            tip.position.set(0, 0.52, 0.03);
+            drop.add(tip);
+
+            logoRoot.add(drop);
+            registerPart(drop, 1.35, 1.2);
+            return drop;
+        }
+        const teardropMesh = createTeardropMesh();
+
+        // =========================================================================
+        // 3. BAGIAN TENGAH BAWAH: KLUSTER PIXEL / VOXEL BERBENTUK WAJIK (DIAMOND)
+        // =========================================================================
+        const diamondGroup = new THREE.Group();
+        diamondGroup.position.set(-0.48, -0.92, 0.12);
+        logoRoot.add(diamondGroup);
+
+        // Grid 5x5 diputar 45 derajat membentuk pola wajik berlubang tengah
+        // 1 = Cyan menyala, 2 = Putih bersih, 0 = Kosong
+        const diamondPattern = [
+            [1, 2, 1, 2, 1],
+            [2, 0, 0, 0, 2],
+            [1, 0, 2, 0, 1],
+            [2, 0, 0, 0, 2],
+            [1, 2, 1, 2, 1]
+        ];
+
+        const voxelSize = 0.175;
+        const voxelGap = 0.215;
+
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+                const cell = diamondPattern[r][c];
+                if (cell === 0) continue;
+
+                const gx = (c - 2) * voxelGap;
+                const gy = (2 - r) * voxelGap;
+                // Rotasi koordinat 45 derajat agar berbentuk berlian/wajik
+                const angle = Math.PI / 4;
+                const rx = gx * Math.cos(angle) - gy * Math.sin(angle);
+                const ry = gx * Math.sin(angle) + gy * Math.cos(angle);
+
+                const boxGeo = new THREE.BoxGeometry(voxelSize, voxelSize, voxelSize * 1.4);
+                const mat = cell === 1 ? cyanGlowMat : new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    emissive: 0x88d8e6,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.2
+                });
+
+                const cube = new THREE.Mesh(boxGeo, mat);
+                cube.position.set(rx, ry, 0);
+                cube.rotation.z = angle;
+                diamondGroup.add(cube);
+                registerPart(cube, 1.6, (r + c) * 0.35);
+            }
+        }
+
+        // =========================================================================
+        // 4. BAGIAN KANAN: HURUF 'W' 3D BERLAPIS (SHADOW LAYERS) & AKSEN GARIS
+        // =========================================================================
+        const wGroup = new THREE.Group();
+        wGroup.position.set(1.22, -0.18, 0.1);
+        logoRoot.add(wGroup);
+
+        // Membuat bentuk geometris huruf W bergaya serif/display modern sesuai gambar
+        function createWShape() {
+            const shape = new THREE.Shape();
+            // Koordinat poligon huruf W yang presisi
+            shape.moveTo(-1.32, 0.85);
+            shape.lineTo(-0.88, 0.85);
+            shape.lineTo(-0.52, -0.58);
+            shape.lineTo(-0.18, 0.85);
+            shape.lineTo(0.20, 0.85);
+            shape.lineTo(0.56, -0.58);
+            shape.lineTo(0.92, 0.85);
+            shape.lineTo(1.22, 0.85);
+            shape.lineTo(0.74, -0.92);
+            shape.lineTo(0.36, -0.92);
+            shape.lineTo(0.01, 0.36);
+            shape.lineTo(-0.34, -0.92);
+            shape.lineTo(-0.72, -0.92);
+            shape.closePath();
+            return shape;
+        }
+
+        const wShape = createWShape();
+        const wExtrudeSettings = {
+            depth: 0.22,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            steps: 1,
+            bevelSize: 0.025,
+            bevelThickness: 0.025
+        };
+        const wGeometry = new THREE.ExtrudeGeometry(wShape, wExtrudeSettings);
+
+        // 3 Lapisan huruf W: Depan Cyan, Tengah Abu terang, Belakang Abu gelap (efek bayangan bertingkat)
+        const wLayers = [
+            { x: 0.18, y: 0.04, z: 0.24, color: COLORS.cyanBright, emissive: 0x165e69, opacity: 1.0 },
+            { x: 0.00, y: 0.00, z: 0.02, color: 0x7c8288, emissive: 0x111111, opacity: 0.92 },
+            { x: -0.20, y: -0.05, z: -0.20, color: 0x45494e, emissive: 0x050505, opacity: 0.85 }
+        ];
+
+        wLayers.forEach((layer, idx) => {
+            const mat = new THREE.MeshStandardMaterial({
+                color: layer.color,
+                emissive: layer.emissive,
+                emissiveIntensity: idx === 0 ? 0.55 : 0.15,
+                roughness: 0.22,
+                metalness: 0.3,
+                transparent: layer.opacity < 1,
+                opacity: layer.opacity
+            });
+            const mesh = new THREE.Mesh(wGeometry, mat);
+            mesh.position.set(layer.x, layer.y, layer.z);
+            wGroup.add(mesh);
+            registerPart(mesh, 1.15, idx * 0.7);
+        });
+
+        // Garis tipis horizontal melintang di bagian atas huruf W (sesuai gambar)
+        const accentLineGeo = new THREE.BoxGeometry(2.95, 0.025, 0.04);
+        const accentLineMat = new THREE.MeshBasicMaterial({ color: 0x678e96 });
+        const lineTop = new THREE.Mesh(accentLineGeo, accentLineMat);
+        lineTop.position.set(-0.05, 0.85, 0.48);
+        wGroup.add(lineTop);
+        registerPart(lineTop, 1.3, 0.2);
+
+        const lineSub = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.02, 0.04), accentLineMat);
+        lineSub.position.set(0.05, 0.68, 0.48);
+        wGroup.add(lineSub);
+        registerPart(lineSub, 1.3, 0.5);
+
+        // =========================================================================
+        // 5. PALING KANAN: 4 LENGKUNGAN HURUF 'S' KURSIF NEON CYAN BERTINGKAT
+        // =========================================================================
+        const neonSGroup = new THREE.Group();
+        neonSGroup.position.set(2.58, 0.12, 0.38);
+        logoRoot.add(neonSGroup);
+
+        function createNeonScriptS(index) {
+            // Kurva CatmullRom membentuk huruf 'S' sambung yang luwes
+            const pts = [
+                new THREE.Vector3(-0.24, -0.30, 0.02),
+                new THREE.Vector3(-0.02, -0.34, 0.05),
+                new THREE.Vector3(0.16, -0.18, 0.02),
+                new THREE.Vector3(-0.02, 0.02, -0.02),
+                new THREE.Vector3(-0.18, 0.20, 0.03),
+                new THREE.Vector3(0.02, 0.36, 0.05),
+                new THREE.Vector3(0.24, 0.24, 0.0)
+            ];
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.028, 12, false);
+            const neonMat = new THREE.MeshStandardMaterial({
+                color: 0xbefaff,
+                emissive: COLORS.cyanNeon,
+                emissiveIntensity: 2.1,
+                roughness: 0.1
+            });
+
+            const tube = new THREE.Mesh(tubeGeo, neonMat);
+            // Posisi tangga naik ke kanan atas seperti pada logo
+            tube.position.set(index * 0.10, (index - 1.5) * 0.44, index * 0.03);
+            tube.rotation.z = -0.22;
+            neonSGroup.add(tube);
+            registerPart(tube, 1.45, index * 0.5);
+        }
+
+        for (let i = 0; i < 4; i++) {
+            createNeonScriptS(i);
+        }
+
+        // =========================================================================
+        // 6. EFEK KUBUS VOXEL ALA FILM 'PIXELS' (AMBIENT & BURST CUBES)
+        // =========================================================================
+        const smallCubeGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+        const voxelCount = 130;
+
+        for (let i = 0; i < voxelCount; i++) {
+            const isCyan = Math.random() > 0.35;
+            const mat = new THREE.MeshStandardMaterial({
+                color: isCyan ? COLORS.cyanBright : 0xffffff,
+                emissive: isCyan ? COLORS.cyanNeon : 0x88ccdd,
+                emissiveIntensity: isCyan ? 1.4 : 0.6,
+                roughness: 0.2,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            const voxel = new THREE.Mesh(smallCubeGeo, mat);
+
+            // Posisi tersembunyi di dalam volume logo saat tersusun
+            const homePos = new THREE.Vector3(
+                (Math.random() - 0.5) * 5.2,
+                (Math.random() - 0.5) * 2.4,
+                (Math.random() - 0.5) * 0.6
+            );
+
+            // Posisi menyebar luas di ruang 3D saat efek Pixels diaktifkan
+            const burstPos = new THREE.Vector3(
+                (Math.random() - 0.5) * 14,
+                (Math.random() - 0.5) * 9,
+                (Math.random() - 0.5) * 9
+            );
+
+            voxel.position.copy(homePos);
+            const baseScale = 0.4 + Math.random() * 1.1;
+            voxel.scale.setScalar(0.01); // Tersembunyi saat logo utuh
+            scene.add(voxel);
+
+            voxelSwarm.push({
+                mesh: voxel,
+                homePos,
+                burstPos,
+                baseScale,
+                speed: 0.6 + Math.random() * 1.4,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // Partikel debu cahaya halus di latar belakang hitam
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 260;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i += 3) {
+            starPositions[i] = (Math.random() - 0.5) * 32;
+            starPositions[i + 1] = (Math.random() - 0.5) * 22;
+            starPositions[i + 2] = (Math.random() - 0.5) * 24 - 4;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMat = new THREE.PointsMaterial({
+            color: 0x56d8e4,
+            size: 0.075,
+            transparent: true,
+            opacity: 0.55
+        });
+        const ambientStars = new THREE.Points(starGeo, starMat);
+        scene.add(ambientStars);
+
+        // =========================================================================
+        // 7. INTERAKSI PENGGUNA (MOUSE, TOUCH, RAYCASTER, TOMBOL UI)
+        // =========================================================================
+        function updatePointer(clientX, clientY) {
+            state.targetMouse.x = (clientX / window.innerWidth) * 2 - 1;
+            state.targetMouse.y = -(clientY / window.innerHeight) * 2 + 1;
+        }
+
+        window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // Klik pada kanvas untuk memicu efek ledakan voxel Pixels
+        let pointerDownPos = { x: 0, y: 0 };
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+        });
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (dist < 6) {
+                toggleExplodeMode();
+            }
+        });
+
+        const btnExplode = document.getElementById('btn-toggle-explode');
+        const explodeLabel = document.getElementById('explode-label');
+        function toggleExplodeMode() {
+            state.isExploded = !state.isExploded;
+            state.targetExplode = state.isExploded ? 1 : 0;
+            explodeLabel.textContent = state.isExploded ? 'RAKIT KEMBALI' : 'PECAHKAN VOXEL';
+        }
+        btnExplode.addEventListener('click', toggleExplodeMode);
+
+        // Toggle Mode Wireframe / Voxel Grid
+        const btnVoxelStyle = document.getElementById('btn-voxel-style');
+        const voxelModeLabel = document.getElementById('voxel-mode-label');
+        btnVoxelStyle.addEventListener('click', () => {
+            state.wireframeMode = !state.wireframeMode;
+            voxelModeLabel.textContent = state.wireframeMode ? 'MODE: WIREFRAME' : 'MODE: HYBRID 3D';
+            scene.traverse((obj) => {
+                if (obj.isMesh && obj.material && !Array.isArray(obj.material)) {
+                    obj.material.wireframe = state.wireframeMode;
+                }
+            });
+        });
+
+        // Reset Kamera
+        document.getElementById('btn-reset-cam').addEventListener('click', () => {
+            camera.position.set(0, 0.1, 11.5);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        });
+
+        // Responsif Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // =========================================================================
+        // 8. LOOP ANIMASI UTAMA (60 FPS)
+        // =========================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            state.time += delta;
+
+            // Interpolasi halus untuk progress ledakan voxel & posisi kursor
+            state.explodeProgress += (state.targetExplode - state.explodeProgress) * Math.min(1, delta * 4.5);
+            state.mouse.lerp(state.targetMouse, Math.min(1, delta * 6.0));
+
+            // 1. Animasi melayang (floating) & kemiringan 3D halus mengikuti kursor
+            logoRoot.position.y = Math.sin(state.time * 1.6) * 0.08;
+            logoRoot.rotation.y = state.mouse.x * 0.22;
+            logoRoot.rotation.x = -state.mouse.y * 0.14;
+
+            // 2. Mata 3D melirik mengikuti kursor pengguna secara real-time
+            const lookX = THREE.MathUtils.clamp(state.mouse.x * 0.45, -0.45, 0.45);
+            const lookY = THREE.MathUtils.clamp(state.mouse.y * 0.42, -0.4, 0.45);
+            eyeLeft.irisGroup.rotation.y = lookX;
+            eyeLeft.irisGroup.rotation.x = -lookY;
+            eyeRight.irisGroup.rotation.y = lookX;
+            eyeRight.irisGroup.rotation.x = -lookY;
+
+            // 3. Animasi berdenyut lembut pada tetesan air cyan
+            const dropPulse = 1 + Math.sin(state.time * 3.0) * 0.04;
+            teardropMesh.scale.set(dropPulse, dropPulse, dropPulse);
+
+            // 4. Transisi setiap komponen logo saat dipecah / dirakit (efek film Pixels)
+            const p = state.explodeProgress;
+            const smoothP = p * p * (3 - 2 * p); // Smoothstep easing
+
+            for (let i = 0; i < animatableParts.length; i++) {
+                const item = animatableParts[i];
+                const floatWave = Math.sin(state.time * 2.2 + item.phase) * 0.18 * smoothP;
+
+                item.mesh.position.set(
+                    item.originPos.x + item.scatterOffset.x * smoothP,
+                    item.originPos.y + item.scatterOffset.y * smoothP + floatWave,
+                    item.originPos.z + item.scatterOffset.z * smoothP
+                );
+
+                item.mesh.rotation.set(
+                    item.originRot.x + item.rotDelta.x * smoothP,
+                    item.originRot.y + item.rotDelta.y * smoothP,
+                    item.originRot.z + item.rotDelta.z * smoothP
+                );
+            }
+
+            // 5. Kawanan kubus voxel bercahaya ala film Pixels
+            for (let i = 0; i < voxelSwarm.length; i++) {
+                const v = voxelSwarm[i];
+                v.mesh.position.lerpVectors(v.homePos, v.burstPos, smoothP);
+                v.mesh.position.y += Math.sin(state.time * v.speed + v.phase) * 0.25 * smoothP;
+
+                const targetScale = smoothP > 0.02 ? v.baseScale * smoothP : 0.001;
+                v.mesh.scale.setScalar(targetScale);
+
+                v.mesh.rotation.x += delta * v.speed;
+                v.mesh.rotation.y += delta * v.speed * 0.8;
+            }
+
+            // Rotasi halus partikel bintang latar belakang
+            ambientStars.rotation.y = state.time * 0.025;
+
+            controls.update();
+            composer.render();
+        }
+
+        // Jalankan animasi setelah window selesai dimuat
+        window.onload = function () {
+            // Efek masuk otomatis: mulai dari voxel terpecah lalu merakit menjadi logo!
+            state.explodeProgress = 1.0;
+            state.targetExplode = 0.0;
+            animate();
+        };
+    </script>
+</body>
+</html>
