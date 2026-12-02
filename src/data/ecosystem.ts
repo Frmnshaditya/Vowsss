@@ -12,6 +12,7 @@ export interface Venture {
   longDescription: string;
   highlights: { title: string; detail: string }[];
   image: string;
+  galleryImages?: string[];
   websiteUrl: string;
   status: VentureStatus;
   featured: boolean;
@@ -86,6 +87,16 @@ export const PRIMARY_VENTURE: Venture = {
     },
   ],
   image: IMAGES.brandInvitation,
+  galleryImages: [
+    IMAGES.brandInvitation,
+    '/assets/aistudio/_2093A99C-0B97-49EC-AF84-CE356D07E210__3ecd32c5.png',
+    '/assets/aistudio/_EE5900DA-BB47-411A-92EA-B986F04C1370__094f56f4.png',
+    '/assets/aistudio/_7134EFC0-BF74-4EF4-9147-66EE1C76C5F0__5c400aa6.png',
+    '/assets/aistudio/_9D396A8B-E8E6-4CFB-947F-1DDE12151B6D__212a2318.png',
+    '/assets/aistudio/_5D413492-0407-41D8-AFE8-B544385B0FFF__8b7ddd77.png',
+    '/assets/aistudio/_242B7465-4989-4F1D-A628-C2A40901F556__f800f062.png',
+    '/assets/aistudio/_15764FF8-B232-4E7A-AA6C-5CD58CFFE933__ee85f22a.png',
+  ],
   websiteUrl: 'https://vowsssdigital.vowsss.com/',
   status: 'Bisnis Aktif',
   featured: true,

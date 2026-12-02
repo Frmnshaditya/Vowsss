@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Venture } from '../data/ecosystem';
-import { MonochromeImage } from './MonochromeImage';
+import { VentureImageCarousel } from './VentureImageCarousel';
 
 interface VentureDetailModalProps {
   venture: Venture | null;
@@ -62,11 +62,11 @@ export function VentureDetailModal({
 
             <div className="grid md:grid-cols-12">
               <div className="flex items-center justify-center bg-[#EAEAEA] p-6 md:col-span-5 md:border-r md:border-[#E5E5E5]">
-                <MonochromeImage
-                  src={venture.image}
+                <VentureImageCarousel
+                  images={venture.galleryImages ?? [venture.image]}
                   alt={venture.name}
-                  className="h-[420px] w-full max-w-[235px] bg-white border border-[#D4D4D4]"
-                  imgClassName="object-contain"
+                  surface="light"
+                  frameClassName="h-[420px] w-full max-w-[235px] bg-white border border-[#D4D4D4]"
                 />
               </div>
 

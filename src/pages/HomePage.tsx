@@ -17,6 +17,7 @@ import {
   RevealSection,
 } from '../components/Reveal';
 import { VentureDetailModal } from '../components/VentureDetailModal';
+import { VentureImageCarousel } from '../components/VentureImageCarousel';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -319,12 +320,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <RevealSection className="mt-14">
             <div className="group grid items-stretch border border-[#163136] bg-[#0b1b1e] lg:grid-cols-12">
               <div className="flex items-center justify-center overflow-hidden bg-[#040d0f] p-6 md:p-10 lg:col-span-6 lg:border-r lg:border-[#163136]">
-                <MonochromeImage
-                  src={PRIMARY_VENTURE.image}
+                <VentureImageCarousel
+                  images={PRIMARY_VENTURE.galleryImages ?? [PRIMARY_VENTURE.image]}
                   alt={PRIMARY_VENTURE.name}
+                  surface="dark"
                   hoverZoom
-                  className="h-[460px] w-full max-w-[260px] bg-[#071417] border border-[#1b3a40] sm:h-[520px] sm:max-w-[290px]"
-                  imgClassName="object-contain"
+                  frameClassName="h-[460px] w-full max-w-[260px] bg-[#071417] border border-[#1b3a40] sm:h-[520px] sm:max-w-[290px]"
                 />
               </div>
 

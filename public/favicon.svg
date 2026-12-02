@@ -1,0 +1,174 @@
+<svg viewBox="86 31 294 294" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="eyeball" cx="42%" cy="35%" r="60%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="68%" stop-color="#e4e6e9" />
+      <stop offset="100%" stop-color="#8b9098" />
+    </radialGradient>
+
+    <radialGradient id="pupil" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#3a3d42" />
+      <stop offset="55%" stop-color="#141517" />
+      <stop offset="100%" stop-color="#000000" />
+    </radialGradient>
+
+    <linearGradient id="dropletBody" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#14737d" />
+      <stop offset="55%" stop-color="#198c96" />
+      <stop offset="100%" stop-color="#0d5259" />
+    </linearGradient>
+
+    <radialGradient id="dropletGloss" cx="35%" cy="65%" r="55%">
+      <stop offset="0%" stop-color="#aefaff" />
+      <stop offset="45%" stop-color="#58dce3" />
+      <stop offset="100%" stop-color="#1c939e" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="leftClip">
+      <circle cx="118" cy="112" r="24" />
+    </clipPath>
+    <clipPath id="rightClip">
+      <circle cx="187" cy="112" r="24" />
+    </clipPath>
+
+    <style>
+      .bar-top { fill: #525252; }
+      .bar-second { fill: #171717; }
+      .v-outer { stroke: #0ea5b3; }
+      .v-inner { stroke: #171717; }
+      .diamond-contrast { fill: #171717; }
+      .diamond-cyan { fill: #0ea5b3; }
+      .w-shadow2 { fill: #d4d4d4; }
+      .w-shadow1 { fill: #737373; }
+      .w-main { fill: #14b8c4; }
+      .w-line1 { stroke: #171717; }
+      .w-line2 { stroke: #525252; }
+      .s-stroke { stroke: #0891b2; }
+      .eye-outline { stroke: #171717; stroke-width: 1.8; }
+
+      @media (prefers-color-scheme: dark) {
+        .bar-top { fill: #8b9098; }
+        .bar-second { fill: #e5e7eb; }
+        .v-outer { stroke: #5ce1e6; }
+        .v-inner { stroke: #f3f4f6; }
+        .diamond-contrast { fill: #ffffff; }
+        .diamond-cyan { fill: #5ce1e6; }
+        .w-shadow2 { fill: #4b4d52; }
+        .w-shadow1 { fill: #8e9299; }
+        .w-main { fill: #62dce3; }
+        .w-line1 { stroke: #e5e7eb; }
+        .w-line2 { stroke: #9ca3af; }
+        .s-stroke { stroke: #8cf6fc; }
+        .eye-outline { stroke: none; stroke-width: 0; }
+      }
+    </style>
+  </defs>
+
+  <g>
+    <rect x="94" y="148" width="117" height="5.5" class="bar-top" rx="1" />
+    <rect x="94" y="159" width="117" height="2.8" class="bar-second" />
+  </g>
+
+  <path
+    d="M 97 179 L 111 179 L 152.5 235 L 194 179 L 208 179 L 152.5 251 Z"
+    fill="none"
+    class="v-outer"
+    stroke-width="4.2"
+    stroke-linejoin="miter"
+  />
+
+  <path
+    d="M 101 163 L 152.5 231 L 204 163"
+    fill="none"
+    class="v-inner"
+    stroke-width="3.2"
+    stroke-linejoin="miter"
+  />
+
+  <g>
+    <path
+      d="M 152.5 137 C 163 137, 173 163, 173 177 C 173 190, 163.8 199, 152.5 199 C 141.2 199, 132 190, 132 177 C 132 163, 142 137, 152.5 137 Z"
+      fill="url(#dropletBody)"
+    />
+    <path
+      d="M 149 148 C 141 159, 134 170, 134 179 C 134 190, 142 197, 152.5 197 C 160 197, 166 193, 169 187 C 160 183, 152 167, 149 148 Z"
+      fill="url(#dropletGloss)"
+    />
+    <ellipse cx="152.5" cy="141" rx="7.5" ry="3.2" fill="#e6fcff" opacity="0.92" />
+  </g>
+
+  <g>
+    <g clip-path="url(#leftClip)">
+      <circle cx="118" cy="112" r="24" fill="url(#eyeball)" class="eye-outline" />
+      <circle cx="112" cy="106" r="10.2" fill="url(#pupil)" />
+      <circle cx="109" cy="103" r="2.2" fill="#ffffff" opacity="0.88" />
+    </g>
+
+    <g clip-path="url(#rightClip)">
+      <circle cx="187" cy="112" r="24" fill="url(#eyeball)" class="eye-outline" />
+      <circle cx="181" cy="106" r="10.2" fill="url(#pupil)" />
+      <circle cx="178" cy="103" r="2.2" fill="#ffffff" opacity="0.88" />
+    </g>
+  </g>
+
+  <g transform="translate(211, 224) rotate(45)">
+    <rect x="0" y="0" width="9" height="9" class="diamond-contrast" />
+    <rect x="22" y="0" width="9" height="9" class="diamond-cyan" />
+    <rect x="0" y="22" width="9" height="9" class="diamond-cyan" />
+    <rect x="22" y="22" width="9" height="9" class="diamond-contrast" />
+    <rect x="11" y="0" width="9" height="9" class="diamond-cyan" />
+    <rect x="0" y="11" width="9" height="9" class="diamond-cyan" />
+    <rect x="22" y="11" width="9" height="9" class="diamond-contrast" />
+    <rect x="11" y="22" width="9" height="9" class="diamond-contrast" />
+  </g>
+
+  <g>
+    <path
+      d="M 227 158 L 241 158 L 256 232 L 269 175 L 281 175 L 294 232 L 309 158 L 321 158 L 301 252 L 287 252 L 275 198 L 263 252 L 249 252 Z"
+      class="w-shadow2"
+      opacity="0.7"
+    />
+    <line x1="222" y1="158" x2="324" y2="158" class="w-line2" stroke-width="1.5" />
+    <line x1="222" y1="165" x2="324" y2="165" class="w-line2" stroke-width="1" />
+  </g>
+
+  <g>
+    <path
+      d="M 233 156 L 247 156 L 262 230 L 275 173 L 287 173 L 300 230 L 315 156 L 327 156 L 307 250 L 293 250 L 281 196 L 269 250 L 255 250 Z"
+      class="w-shadow1"
+      opacity="0.82"
+    />
+  </g>
+
+  <g>
+    <path
+      d="M 239 152 L 254 152 L 269 227 L 282 169 L 294 169 L 307 227 L 322 152 L 335 152 L 314 247 L 300 247 L 288 192 L 276 247 L 262 247 Z"
+      class="w-main"
+    />
+    <line x1="234" y1="152" x2="338" y2="152" class="w-line1" stroke-width="1.8" />
+    <line x1="234" y1="160" x2="338" y2="160" class="w-line2" stroke-width="1.2" />
+  </g>
+
+  <g>
+    <path
+      d="M 332 136
+         C 327 148, 336 164, 349 166
+         C 361 168, 368 159, 362 151
+         C 356 143, 344 148, 340 160
+         C 334 176, 348 189, 357 192
+         C 365 195, 366 187, 357 183
+         C 347 179, 333 188, 336 202
+         C 339 214, 353 219, 359 216
+         C 364 213, 359 205, 349 206
+         C 338 207, 329 221, 336 232
+         C 341 240, 352 243, 355 239
+         C 358 235, 349 229, 340 232
+         C 332 235, 328 242, 332 246"
+      fill="none"
+      class="s-stroke"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PRIMARY_VENTURE } from '../data/ecosystem';
-import { MonochromeImage } from '../components/MonochromeImage';
-import { ClipImageReveal, RevealSection } from '../components/Reveal';
+import { RevealSection } from '../components/Reveal';
+import { VentureImageCarousel } from '../components/VentureImageCarousel';
 
 interface BrandsPageProps {
   onNavigate: (path: string) => void;
@@ -32,15 +32,13 @@ export function BrandsPage({ onNavigate }: BrandsPageProps) {
           <RevealSection className="mt-14">
             <article className="grid items-stretch border border-[#E5E5E5] bg-[#F5F5F5] lg:grid-cols-12">
               <div className="flex items-center justify-center overflow-hidden bg-[#EAEAEA] p-6 md:p-10 lg:col-span-5 lg:border-r lg:border-[#E5E5E5]">
-                <ClipImageReveal className="flex w-full justify-center">
-                  <MonochromeImage
-                    src={PRIMARY_VENTURE.image}
-                    alt={PRIMARY_VENTURE.name}
-                    priority
-                    className="h-[460px] w-full max-w-[260px] bg-white border border-[#D4D4D4] sm:h-[520px] sm:max-w-[290px]"
-                    imgClassName="object-contain"
-                  />
-                </ClipImageReveal>
+                <VentureImageCarousel
+                  images={PRIMARY_VENTURE.galleryImages ?? [PRIMARY_VENTURE.image]}
+                  alt={PRIMARY_VENTURE.name}
+                  surface="light"
+                  priority
+                  frameClassName="h-[460px] w-full max-w-[260px] bg-white border border-[#D4D4D4] sm:h-[520px] sm:max-w-[290px]"
+                />
               </div>
 
               <div className="flex flex-col justify-between p-8 md:p-12 lg:col-span-7">
