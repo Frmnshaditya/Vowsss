@@ -867,11 +867,11 @@ export function HeroVoxelBackground({
       />
 
       {!reducedMotion && (
-        <div className="pointer-events-auto absolute right-6 bottom-28 z-20 hidden items-center gap-2 sm:flex lg:right-12 lg:bottom-32">
+        <div className="pointer-events-auto absolute right-6 bottom-14 z-20 flex items-center gap-2 sm:bottom-28 lg:right-12 lg:bottom-32">
           <button
             type="button"
             onClick={handleToggleWireframe}
-            className="border border-white/25 bg-black/80 px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-white/75 transition-colors hover:border-white hover:text-white"
+            className="cursor-pointer touch-manipulation border border-white/25 bg-black/80 px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] text-white/80 backdrop-blur-sm transition-colors hover:border-white hover:text-white sm:px-3.5 sm:py-2"
           >
             {wireframeMode ? 'Mode Solid' : 'Mode Wireframe'}
           </button>
